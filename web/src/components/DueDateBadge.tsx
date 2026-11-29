@@ -26,8 +26,8 @@ export default function DueDateBadge({ dueDate, status }: DueDateBadgeProps) {
     days < 0
       ? 'bg-danger-soft text-danger'
       : days <= 2
-        ? 'bg-warning-soft text-warning'
-        : 'bg-success-soft text-success'
+        ? 'bg-warning-soft text-warning-ink'
+        : 'bg-success-soft text-success-ink'
 
   return (
     <span title={title} className={`${baseClasses} ${tone}`}>

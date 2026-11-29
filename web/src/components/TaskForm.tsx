@@ -9,8 +9,28 @@ type TaskFormProps = {
 }
 
 const inputClasses =
-  'mt-1 w-full min-h-11 rounded-lg border border-line bg-white px-3 text-ink outline-none motion-safe:transition-colors motion-safe:duration-150 placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 sm:min-h-10'
+  'mt-1 w-full min-h-11 rounded-lg border border-line bg-white px-3 text-ink outline-none motion-safe:transition motion-safe:duration-150 placeholder:text-muted hover:border-muted/50 focus-visible:border-accent focus-visible:shadow-sm focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10'
 const labelClasses = 'block text-sm font-semibold text-ink'
+
+function FieldError({ message }: { message: string }) {
+  return (
+    <p className="mt-1 flex items-start gap-1.5 break-words text-sm text-danger">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        className="mt-0.5 h-4 w-4 shrink-0"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v4M12 16h.01" />
+      </svg>
+      <span>{message}</span>
+    </p>
+  )
+}
 
 export default function TaskForm({ initialValues, onSubmit, onCancel }: TaskFormProps) {
   const [title, setTitle] = useState(initialValues?.title ?? '')
@@ -72,7 +92,7 @@ export default function TaskForm({ initialValues, onSubmit, onCancel }: TaskForm
           onChange={(event) => setTitle(event.target.value)}
           className={inputClasses}
         />
-        {errors.title ? <p className="mt-1 text-sm text-danger">{errors.title}</p> : null}
+        {errors.title ? <FieldError message={errors.title} /> : null}
       </div>
 
       <div>
@@ -88,9 +108,7 @@ export default function TaskForm({ initialValues, onSubmit, onCancel }: TaskForm
           onChange={(event) => setDescription(event.target.value)}
           className={inputClasses}
         />
-        {errors.description ? (
-          <p className="mt-1 text-sm text-danger">{errors.description}</p>
-        ) : null}
+        {errors.description ? <FieldError message={errors.description} /> : null}
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -148,16 +166,43 @@ export default function TaskForm({ initialValues, onSubmit, onCancel }: TaskForm
           type="button"
           onClick={onCancel}
           disabled={submitting}
-          className="min-h-11 w-full rounded-lg border border-line bg-white px-4 text-sm font-medium text-ink hover:bg-app motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:w-auto"
+          className="min-h-11 w-full rounded-lg border border-line bg-white px-4 text-sm font-medium text-ink hover:bg-app motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:w-auto"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={submitting}
-          className="min-h-11 w-full rounded-lg bg-accent px-4 text-sm font-semibold text-white shadow-sm hover:bg-accent-hover motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:w-auto"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-white shadow-sm hover:bg-accent-hover motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:w-auto"
         >
-          {submitting ? 'Saving...' : 'Save'}
+          {submitting ? (
+            <>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-4 w-4 motion-safe:animate-spin"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  opacity="0.3"
+                />
+                <path
+                  d="M21 12a9 9 0 0 0-9-9"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+              Saving...
+            </>
+          ) : (
+            'Save'
+          )}
         </button>
       </div>
     </form>

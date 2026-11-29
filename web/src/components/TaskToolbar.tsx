@@ -10,7 +10,7 @@ type TaskToolbarProps = {
 
 const labelClasses = 'block text-xs font-semibold text-ink'
 const controlClasses =
-  'mt-1 w-full min-h-11 rounded-lg border border-line bg-white px-3 text-slate-900 outline-none motion-safe:transition-colors motion-safe:duration-150 placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 sm:min-h-10'
+  'mt-1 w-full min-h-11 rounded-lg border border-line bg-white px-3 text-ink outline-none motion-safe:transition motion-safe:duration-150 placeholder:text-muted hover:border-muted/50 focus-visible:border-accent focus-visible:shadow-sm focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10'
 
 export default function TaskToolbar({
   query,
@@ -118,7 +118,7 @@ export default function TaskToolbar({
             type="button"
             onClick={onClear}
             disabled={activeFilters === 0}
-            className="min-h-11 w-full rounded-lg px-3 text-sm font-medium text-accent motion-safe:transition-colors motion-safe:duration-150 hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:text-muted disabled:opacity-60 disabled:hover:bg-transparent sm:inline-block sm:min-h-10 sm:w-auto"
+            className="min-h-11 w-full rounded-lg px-3 text-sm font-medium text-accent hover:bg-accent-soft motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:text-muted disabled:opacity-60 disabled:hover:bg-transparent sm:inline-block sm:min-h-10 sm:w-auto"
           >
             Clear filters
           </button>

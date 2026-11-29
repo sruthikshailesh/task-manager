@@ -4,7 +4,7 @@ import AuthLayout from '../components/AuthLayout'
 import { useAuth } from '../hooks/useAuth'
 
 const inputClasses =
-  'mt-1 w-full min-h-11 rounded-lg border border-line bg-white px-3 text-ink outline-none motion-safe:transition-colors motion-safe:duration-150 placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 sm:min-h-10'
+  'mt-1 w-full min-h-11 rounded-lg border border-line bg-white px-3 text-ink outline-none motion-safe:transition motion-safe:duration-150 placeholder:text-muted hover:border-muted/50 focus-visible:border-accent focus-visible:shadow-sm focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10'
 const labelClasses = 'block text-sm font-semibold text-ink'
 
 export default function LoginPage() {
@@ -66,7 +66,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="min-h-11 w-full rounded-lg bg-accent px-4 font-semibold text-white shadow-sm hover:bg-accent-hover motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10"
+          className="min-h-11 w-full rounded-lg bg-accent px-4 font-semibold text-white shadow-sm hover:bg-accent-hover motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10"
         >
           {submitting ? 'Logging in...' : 'Log in'}
         </button>

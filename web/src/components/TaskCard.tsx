@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import DueDateBadge from './DueDateBadge'
 import { parseDueDate } from '../lib/dates'
 import type { Task, TaskStatus } from '../types/task'
@@ -24,13 +24,13 @@ const priorityLabels = {
 
 const statusStyles: Record<TaskStatus, string> = {
   todo: 'bg-app text-muted',
-  in_progress: 'bg-gold-soft text-warning',
-  done: 'bg-success-soft text-success',
+  in_progress: 'bg-gold-soft text-warning-ink',
+  done: 'bg-success-soft text-success-ink',
 }
 
 const priorityStyles = {
   low: 'bg-app text-muted',
-  medium: 'bg-gold-soft text-warning',
+  medium: 'bg-gold-soft text-warning-ink',
   high: 'bg-danger-soft text-danger',
 } as const
 
@@ -53,6 +53,15 @@ export default function TaskCard({ task, onChangeStatus, onEdit, onDelete }: Tas
   const selectValue = optimisticStatus ?? task.status
   const [pending, setPending] = useState(false)
   const [statusError, setStatusError] = useState<string | null>(null)
+  // Presentation only: a short accent ring after a successful status change.
+  const [flash, setFlash] = useState(false)
+  const flashTimer = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (flashTimer.current !== null) window.clearTimeout(flashTimer.current)
+    }
+  }, [])
 
   async function handleStatusChange(nextStatus: TaskStatus) {
     setOptimisticStatus(nextStatus)
@@ -61,6 +70,9 @@ export default function TaskCard({ task, onChangeStatus, onEdit, onDelete }: Tas
 
     try {
       await onChangeStatus(task.id, nextStatus)
+      setFlash(true)
+      if (flashTimer.current !== null) window.clearTimeout(flashTimer.current)
+      flashTimer.current = window.setTimeout(() => setFlash(false), 650)
     } catch (err) {
       setStatusError(err instanceof Error ? err.message : 'Could not update the status.')
     } finally {
@@ -69,16 +81,24 @@ export default function TaskCard({ task, onChangeStatus, onEdit, onDelete }: Tas
     }
   }
 
+  const isDone = task.status === 'done'
+
   return (
-    <li className="relative w-full overflow-hidden rounded-xl border border-line bg-surface p-4 pl-5 shadow-sm hover:border-accent/30 hover:shadow-md motion-safe:transition-shadow motion-safe:duration-150 sm:p-5 sm:pl-6">
+    <li className="group relative w-full overflow-hidden rounded-xl border border-line bg-surface p-4 pl-5 shadow-sm hover:border-accent/30 motion-safe:transition-shadow motion-safe:duration-150 motion-safe:hover:shadow-md sm:p-5 sm:pl-6">
       <span
         aria-hidden="true"
-        className={`absolute inset-y-3 left-0 w-1 rounded-r-full ${priorityBar[task.priority]}`}
+        className={`absolute inset-y-3 left-0 w-1 rounded-r-full opacity-80 motion-safe:transition-opacity motion-safe:duration-150 motion-safe:group-hover:opacity-100 ${priorityBar[task.priority]}`}
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0 flex-1">
-          <h2 className="break-words text-base font-semibold text-ink sm:text-lg">{task.title}</h2>
+          <h2
+            className={`break-words text-base font-semibold sm:text-lg ${
+              isDone ? 'text-muted line-through decoration-muted/50' : 'text-ink'
+            }`}
+          >
+            {task.title}
+          </h2>
           {task.description ? (
             <p className="mt-1 line-clamp-2 break-words text-sm text-muted">{task.description}</p>
           ) : null}
@@ -87,7 +107,11 @@ export default function TaskCard({ task, onChangeStatus, onEdit, onDelete }: Tas
             <span className={`rounded-full px-2 py-0.5 font-medium ${priorityStyles[task.priority]}`}>
               {priorityLabels[task.priority]}
             </span>
-            <span className={`rounded-full px-2 py-0.5 font-medium ${statusStyles[task.status]}`}>
+            <span
+              className={`rounded-full px-2 py-0.5 font-medium ${statusStyles[task.status]} ${
+                flash ? 'motion-safe:animate-status-flash' : ''
+              }`}
+            >
               {statusLabels[task.status]}
             </span>
             <span className="break-words text-muted">Due: {formatDueDate(task.due_date)}</span>
@@ -105,7 +129,7 @@ export default function TaskCard({ task, onChangeStatus, onEdit, onDelete }: Tas
               value={selectValue}
               onChange={(event) => void handleStatusChange(event.target.value as TaskStatus)}
               disabled={pending}
-              className="min-h-11 w-full rounded-lg border border-line bg-white px-2 text-sm text-ink outline-none motion-safe:transition-colors motion-safe:duration-150 focus:border-accent focus:ring-2 focus:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:w-auto sm:py-1"
+              className="min-h-11 w-full rounded-lg border border-line bg-white px-2 text-sm text-ink outline-none motion-safe:transition motion-safe:duration-150 hover:border-muted/50 focus-visible:border-accent focus-visible:shadow-sm focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 sm:w-auto sm:py-1"
             >
               <option value="todo">To do</option>
               <option value="in_progress">In progress</option>
@@ -118,7 +142,7 @@ export default function TaskCard({ task, onChangeStatus, onEdit, onDelete }: Tas
               type="button"
               onClick={() => onEdit(task)}
               disabled={pending}
-              className="min-h-11 rounded-lg border border-line bg-white px-3 text-sm font-medium text-ink hover:bg-app motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:px-2.5 sm:py-1.5"
+              className="min-h-11 rounded-lg border border-line bg-white px-3 text-sm font-medium text-ink hover:bg-app motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:px-2.5 sm:py-1.5"
             >
               Edit
             </button>
@@ -126,7 +150,7 @@ export default function TaskCard({ task, onChangeStatus, onEdit, onDelete }: Tas
               type="button"
               onClick={() => onDelete(task)}
               disabled={pending}
-              className="min-h-11 rounded-lg px-3 text-sm font-medium text-danger hover:bg-danger-soft motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:px-2.5 sm:py-1.5"
+              className="min-h-11 rounded-lg px-3 text-sm font-medium text-danger hover:bg-danger-soft motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:px-2.5 sm:py-1.5"
             >
               Delete
             </button>

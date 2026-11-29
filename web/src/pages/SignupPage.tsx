@@ -4,9 +4,8 @@ import AuthLayout from '../components/AuthLayout'
 import { useAuth } from '../hooks/useAuth'
 
 const inputClasses =
-  'mt-1 w-full min-h-11 rounded-lg border border-line bg-white px-3 text-ink outline-none motion-safe:transition-colors motion-safe:duration-150 placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30 sm:min-h-10'
+  'mt-1 w-full min-h-11 rounded-lg border border-line bg-white px-3 text-ink outline-none motion-safe:transition motion-safe:duration-150 placeholder:text-muted hover:border-muted/50 focus-visible:border-accent focus-visible:shadow-sm focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10'
 const labelClasses = 'block text-sm font-semibold text-ink'
-const fieldErrorClasses = 'mt-1 text-sm text-danger'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -14,6 +13,26 @@ type FieldErrors = {
   email?: string
   password?: string
   confirmPassword?: string
+}
+
+function FieldError({ message }: { message: string }) {
+  return (
+    <p className="mt-1 flex items-start gap-1.5 break-words text-sm text-danger">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        className="mt-0.5 h-4 w-4 shrink-0"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v4M12 16h.01" />
+      </svg>
+      <span>{message}</span>
+    </p>
+  )
 }
 
 export default function SignupPage() {
@@ -78,7 +97,7 @@ export default function SignupPage() {
     <AuthLayout title="Create your account" subtitle="Start organising your tasks.">
       {formError ? <p className="mb-4 text-sm text-danger">{formError}</p> : null}
       {successMessage ? (
-        <p className="mb-4 rounded-lg border border-success/30 bg-success-soft px-3 py-2 text-sm text-success">
+        <p className="mb-4 rounded-lg border border-success/30 bg-success-soft px-3 py-2 text-sm text-success-ink">
           {successMessage}
         </p>
       ) : null}
@@ -97,7 +116,7 @@ export default function SignupPage() {
             onChange={(event) => setEmail(event.target.value)}
             className={inputClasses}
           />
-          {fieldErrors.email ? <p className={fieldErrorClasses}>{fieldErrors.email}</p> : null}
+          {fieldErrors.email ? <FieldError message={fieldErrors.email} /> : null}
         </div>
 
         <div>
@@ -113,9 +132,7 @@ export default function SignupPage() {
             onChange={(event) => setPassword(event.target.value)}
             className={inputClasses}
           />
-          {fieldErrors.password ? (
-            <p className={fieldErrorClasses}>{fieldErrors.password}</p>
-          ) : null}
+          {fieldErrors.password ? <FieldError message={fieldErrors.password} /> : null}
         </div>
 
         <div>
@@ -132,14 +149,14 @@ export default function SignupPage() {
             className={inputClasses}
           />
           {fieldErrors.confirmPassword ? (
-            <p className={fieldErrorClasses}>{fieldErrors.confirmPassword}</p>
+            <FieldError message={fieldErrors.confirmPassword} />
           ) : null}
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="min-h-11 w-full rounded-lg bg-accent px-4 font-semibold text-white shadow-sm hover:bg-accent-hover motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10"
+          className="min-h-11 w-full rounded-lg bg-accent px-4 font-semibold text-white shadow-sm hover:bg-accent-hover motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10"
         >
           {submitting ? 'Creating account...' : 'Create account'}
         </button>

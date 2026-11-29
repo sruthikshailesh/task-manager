@@ -9,11 +9,15 @@ export default function RealtimeStatus({ status }: RealtimeStatusProps) {
   const isConnecting = status === 'CONNECTING'
 
   const pillClasses = isLive
-    ? 'bg-success-soft text-success'
+    ? 'bg-success-soft text-success-ink'
     : isConnecting
       ? 'bg-app text-muted'
-      : 'bg-warning-soft text-warning'
-  const dotClasses = isLive ? 'bg-success' : isConnecting ? 'bg-muted' : 'bg-warning'
+      : 'bg-warning-soft text-warning-ink'
+  const dotClasses = isLive
+    ? 'bg-success motion-safe:animate-pulse-slow'
+    : isConnecting
+      ? 'bg-muted'
+      : 'bg-gold'
   const label = isLive
     ? 'Live'
     : isConnecting

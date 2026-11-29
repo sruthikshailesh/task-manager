@@ -3,6 +3,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useTasks } from '../hooks/useTasks'
 import ConfirmDialog from '../components/ConfirmDialog'
 import MobileMenu from '../components/MobileMenu'
+import SkeletonCard from '../components/SkeletonCard'
 import StatsStrip from '../components/StatsStrip'
 import TaskForm from '../components/TaskForm'
 import TaskList from '../components/TaskList'
@@ -139,12 +140,12 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b border-line bg-surface shadow-sm">
+      <header className="sticky top-0 z-10 border-b border-line bg-surface/90 shadow-sm backdrop-blur">
         <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-white shadow-sm"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-accent to-accent-hover text-white shadow-sm"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -179,7 +180,7 @@ export default function DashboardPage() {
             ref={createButtonRef}
             type="button"
             onClick={openCreateForm}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-white shadow-sm hover:bg-accent-hover motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10 sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-white shadow-sm hover:bg-accent-hover motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10 sm:w-auto"
           >
             <svg
               aria-hidden="true"
@@ -213,14 +214,23 @@ export default function DashboardPage() {
 
         <section className="mt-6 sm:mt-8">
           {loading ? (
-            <p className="text-muted">Loading tasks...</p>
+            <div className="space-y-4 sm:space-y-5">
+              <p role="status" className="sr-only">
+                Loading tasks...
+              </p>
+              <ul className="flex w-full flex-col gap-3 sm:gap-4">
+                <SkeletonCard />
+                <SkeletonCard />
+                <SkeletonCard />
+              </ul>
+            </div>
           ) : error ? (
             <div className="rounded-xl border border-danger/30 bg-danger-soft p-4">
               <p className="text-sm text-danger">Could not load tasks: {error}</p>
               <button
                 type="button"
                 onClick={() => void refetch()}
-                className="mt-3 min-h-11 rounded-lg border border-danger/40 bg-white px-3 text-sm font-medium text-danger hover:bg-danger-soft motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10"
+                className="mt-3 min-h-11 rounded-lg border border-danger/40 bg-white px-3 text-sm font-medium text-danger hover:bg-danger-soft motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10"
               >
                 Try again
               </button>
@@ -260,9 +270,30 @@ export default function DashboardPage() {
                       <path d="M9 13l2.5 2.5L17 10" />
                     </svg>
                   </span>
-                  <p className="mt-4 text-sm text-muted sm:text-base">
+                  <p className="mt-4 max-w-sm text-balance text-base font-medium leading-snug text-ink sm:text-lg">
                     No tasks yet. Create your first task to get started.
                   </p>
+                  <p className="mt-2 max-w-sm text-sm text-muted">
+                    Tasks you create here are private to your account.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={openCreateForm}
+                    className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-white shadow-sm hover:bg-accent-hover motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      className="h-4 w-4"
+                    >
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                    New task
+                  </button>
                 </div>
               ) : visibleTasks.length === 0 ? (
                 <div className="flex flex-col items-center rounded-xl border border-dashed border-line bg-surface p-8 text-center sm:p-10">
@@ -289,7 +320,7 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="mt-4 min-h-11 rounded-lg border border-line bg-white px-3 text-sm font-medium text-ink hover:bg-app motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10"
+                    className="mt-4 min-h-11 rounded-lg border border-line bg-white px-3 text-sm font-medium text-ink hover:bg-app motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10"
                   >
                     Clear filters
                   </button>
@@ -308,18 +339,18 @@ export default function DashboardPage() {
       </main>
 
       {formState && !editingTaskMissing ? (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 px-4 py-4 backdrop-blur-sm sm:py-12">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 px-4 py-4 backdrop-blur-sm motion-safe:animate-overlay-in sm:py-12">
           <div
             role="dialog"
             aria-modal="true"
             aria-label={formState.mode === 'create' ? 'New task' : 'Edit task'}
-            className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-surface p-4 shadow-xl sm:p-6"
+            className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-surface p-4 shadow-xl motion-safe:animate-dialog-in sm:p-6"
           >
             <button
               type="button"
               onClick={closeForm}
               aria-label="Close"
-              className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-app hover:text-ink motion-safe:transition-colors motion-safe:duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:right-3 sm:top-3 sm:h-9 sm:w-9"
+              className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-app hover:text-ink motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:right-3 sm:top-3 sm:h-9 sm:w-9"
             >
               <svg
                 aria-hidden="true"

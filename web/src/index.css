@@ -20,12 +20,84 @@
 
   --color-success: #3f8f6b;
   --color-success-soft: #e7f2ec;
+  /* Badge-only text tones. The palette above stays as it was; these two darker
+     shades exist so small text on the soft tints still clears WCAG AA (4.5:1). */
+  --color-success-ink: #2c6a4f;
 
   --color-warning: #b7791f;
   --color-warning-soft: #fbf1de;
+  --color-warning-ink: #8a5a12;
 
   --color-danger: #b42318;
   --color-danger-soft: #fbeae9;
+
+  /* Phase 8 motion. Every use is behind motion-safe: so nothing animates when
+     the visitor asks for reduced motion. */
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-overlay-in: overlay-in 150ms ease-out both;
+  --animate-dialog-in: dialog-in 150ms ease-out both;
+  --animate-status-flash: status-flash 600ms ease-out both;
+  --animate-pulse-slow: pulse-slow 2.4s ease-in-out infinite;
+  --animate-number-fade: number-fade 320ms ease-out both;
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes overlay-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes status-flash {
+    0% {
+      box-shadow: 0 0 0 0 rgb(110 90 142 / 0.55);
+    }
+    100% {
+      box-shadow: 0 0 0 6px rgb(110 90 142 / 0);
+    }
+  }
+
+  @keyframes pulse-slow {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.5;
+      transform: scale(0.85);
+    }
+  }
+
+  @keyframes number-fade {
+    from {
+      opacity: 0.8;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 html,
@@ -43,3 +115,16 @@ body {
 
 /* Tailwind's preflight already sets `box-sizing: border-box` on every element
    and pseudo-element; nothing in this project overrides it. */
+
+/* Safety net for motion. Components already gate their animations with
+   motion-safe:, and this makes sure no future transition sneaks past. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
