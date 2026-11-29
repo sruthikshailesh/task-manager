@@ -2,21 +2,32 @@ type RealtimeStatusValue = 'SUBSCRIBED' | 'CHANNEL_ERROR' | 'TIMED_OUT' | 'CLOSE
 
 type RealtimeStatusProps = {
   status: RealtimeStatusValue
+  /** 'dark' is the variant used inside the sidebar rail. */
+  variant?: 'light' | 'dark'
 }
 
-export default function RealtimeStatus({ status }: RealtimeStatusProps) {
+export default function RealtimeStatus({ status, variant = 'light' }: RealtimeStatusProps) {
   const isLive = status === 'SUBSCRIBED'
   const isConnecting = status === 'CONNECTING'
+  const isDark = variant === 'dark'
 
   const pillClasses = isLive
-    ? 'bg-success-soft text-success-ink'
+    ? isDark
+      ? 'bg-success/20 text-success-soft'
+      : 'bg-success-soft text-success-ink'
     : isConnecting
-      ? 'bg-app text-muted'
-      : 'bg-warning-soft text-warning-ink'
+      ? isDark
+        ? 'bg-white/5 text-sidebar-muted'
+        : 'bg-app text-muted'
+      : isDark
+        ? 'bg-gold/20 text-gold-soft'
+        : 'bg-warning-soft text-warning-ink'
   const dotClasses = isLive
     ? 'bg-success motion-safe:animate-pulse-slow'
     : isConnecting
-      ? 'bg-muted'
+      ? isDark
+        ? 'bg-sidebar-muted'
+        : 'bg-muted'
       : 'bg-gold'
   const label = isLive
     ? 'Live'

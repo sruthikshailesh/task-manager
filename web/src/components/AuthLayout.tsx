@@ -8,13 +8,13 @@ type AuthLayoutProps = {
 
 export default function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-app px-4 py-8">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-surface px-4 py-8">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,var(--color-accent-soft),transparent_70%)]"
       />
 
-      <div className="relative mx-auto w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-lg sm:p-8">
+      <div className="relative mx-auto w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-lg shadow-accent/5 sm:p-8">
         <div className="flex flex-col items-center">
           <span
             aria-hidden="true"

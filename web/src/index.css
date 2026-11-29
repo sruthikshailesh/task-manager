@@ -31,6 +31,14 @@
   --color-danger: #b42318;
   --color-danger-soft: #fbeae9;
 
+  /* Phase 9 dark sidebar. Same ink as the main text colour, so the rail feels
+     part of the palette rather than a separate theme. */
+  --color-sidebar: #202329;
+  --color-sidebar-soft: #2b2f37;
+  --color-sidebar-line: #363a43;
+  --color-sidebar-muted: #a2a6b1;
+  --color-sidebar-ink: #f6f5f9;
+
   /* Phase 8 motion. Every use is behind motion-safe: so nothing animates when
      the visitor asks for reduced motion. */
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
@@ -39,6 +47,32 @@
   --animate-status-flash: status-flash 600ms ease-out both;
   --animate-pulse-slow: pulse-slow 2.4s ease-in-out infinite;
   --animate-number-fade: number-fade 320ms ease-out both;
+
+  /* Phase 9 motion: the rail slides in once, and cards rise into place. */
+  --animate-sidebar-in: sidebar-in 300ms ease-out both;
+  --animate-card-rise: card-rise 300ms ease-out both;
+
+  @keyframes sidebar-in {
+    from {
+      opacity: 0;
+      transform: translateX(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes card-rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 
   @keyframes shimmer {
     from {
@@ -108,13 +142,43 @@ body,
 
 /* Base page colours live here once, not in every component. */
 body {
-  background-color: var(--color-app);
+  background-color: var(--color-surface);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
 }
 
 /* Tailwind's preflight already sets `box-sizing: border-box` on every element
    and pseudo-element; nothing in this project overrides it. */
+
+/* Board cards rise into their column with a short stagger, capped at the first
+   eight cards. Wrapped in the motion guard so nothing moves when the visitor
+   asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .board-cards > li {
+    animation: card-rise 300ms ease-out both;
+  }
+  .board-cards > li:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .board-cards > li:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .board-cards > li:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .board-cards > li:nth-child(5) {
+    animation-delay: 160ms;
+  }
+  .board-cards > li:nth-child(6) {
+    animation-delay: 200ms;
+  }
+  .board-cards > li:nth-child(7) {
+    animation-delay: 240ms;
+  }
+  .board-cards > li:nth-child(8) {
+    animation-delay: 280ms;
+  }
+}
 
 /* Safety net for motion. Components already gate their animations with
    motion-safe:, and this makes sure no future transition sneaks past. */

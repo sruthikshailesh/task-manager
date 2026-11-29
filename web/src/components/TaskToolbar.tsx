@@ -10,7 +10,7 @@ type TaskToolbarProps = {
 
 const labelClasses = 'block text-xs font-semibold text-ink'
 const controlClasses =
-  'mt-1 w-full min-h-11 rounded-lg border border-line bg-white px-3 text-ink outline-none motion-safe:transition motion-safe:duration-150 placeholder:text-muted hover:border-muted/50 focus-visible:border-accent focus-visible:shadow-sm focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10'
+  'mt-1 w-full min-h-11 rounded-lg border border-line bg-app px-3 text-ink outline-none motion-safe:transition motion-safe:duration-150 placeholder:text-muted hover:border-accent/40 focus-visible:border-accent focus-visible:shadow-sm focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 sm:min-h-10'
 
 export default function TaskToolbar({
   query,
@@ -22,7 +22,7 @@ export default function TaskToolbar({
   const activeFilters = countActiveFilters(query)
 
   return (
-    <div className="rounded-xl border border-line bg-surface p-4 shadow-sm sm:p-5">
+    <div className="rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-5">
       <div className="space-y-3">
         <div>
           <label htmlFor="task-search" className={labelClasses}>
@@ -110,7 +110,7 @@ export default function TaskToolbar({
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted">
             Showing {resultCount} of {totalCount} {totalCount === 1 ? 'task' : 'tasks'}
           </p>

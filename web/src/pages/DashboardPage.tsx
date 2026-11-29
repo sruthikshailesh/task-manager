@@ -3,8 +3,10 @@ import { useAuth } from '../hooks/useAuth'
 import { useTasks } from '../hooks/useTasks'
 import ConfirmDialog from '../components/ConfirmDialog'
 import MobileMenu from '../components/MobileMenu'
+import Sidebar from '../components/Sidebar'
 import SkeletonCard from '../components/SkeletonCard'
 import StatsStrip from '../components/StatsStrip'
+import TaskBoard from '../components/TaskBoard'
 import TaskForm from '../components/TaskForm'
 import TaskList from '../components/TaskList'
 import TaskToolbar from '../components/TaskToolbar'
@@ -15,10 +17,30 @@ type FormState = { mode: 'create' } | { mode: 'edit'; task: Task }
 
 const DELETE_MESSAGE = 'Delete this task? This cannot be undone.'
 
+/**
+ * Board from lg up, list below it. Only one view is mounted at a time so the
+ * per-task status selects keep unique ids in the document.
+ */
+function useIsDesktop(): boolean {
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
+  )
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1024px)')
+    const handleChange = (event: MediaQueryListEvent) => setIsDesktop(event.matches)
+    query.addEventListener('change', handleChange)
+    return () => query.removeEventListener('change', handleChange)
+  }, [])
+
+  return isDesktop
+}
+
 export default function DashboardPage() {
   const { user, signOut } = useAuth()
   const { tasks, loading, error, realtimeStatus, addTask, editTask, removeTask, changeStatus, refetch } =
     useTasks()
+  const isDesktop = useIsDesktop()
 
   const [authError, setAuthError] = useState<string | null>(null)
   const [signingOut, setSigningOut] = useState(false)
@@ -140,203 +162,223 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b border-line bg-surface/90 shadow-sm backdrop-blur">
-        <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-accent to-accent-hover text-white shadow-sm"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-4 w-4"
-              >
-                <path d="M5 13l4 4L19 7" />
-              </svg>
-            </span>
-            <span className="truncate text-lg font-semibold text-ink">Task Manager</span>
-          </div>
-          <MobileMenu
-            userEmail={user?.email ?? ''}
-            realtimeStatus={realtimeStatus}
-            onLogout={handleLogout}
-            signingOut={signingOut}
-          />
-        </div>
-      </header>
+      <Sidebar
+        userEmail={user?.email ?? ''}
+        realtimeStatus={realtimeStatus}
+        statusFilter={query.status}
+        onSelectStatus={(status) => handleQueryChange({ status })}
+        onLogout={handleLogout}
+        signingOut={signingOut}
+      />
 
-      <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-semibold text-ink sm:text-[28px]">Dashboard</h1>
-            <p className="mt-1 text-sm text-muted">Plan, track, and finish your work.</p>
-          </div>
-          <button
-            ref={createButtonRef}
-            type="button"
-            onClick={openCreateForm}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-white shadow-sm hover:bg-accent-hover motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10 sm:w-auto"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              className="h-4 w-4"
-            >
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-            New task
-          </button>
-        </div>
-
-        {authError ? <p className="mt-3 text-sm text-danger">{authError}</p> : null}
-
-        {showDeletedElsewhere ? (
-          <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-sm text-warning">
-            <span>This task was deleted elsewhere.</span>
-            <button
-              type="button"
-              onClick={dismissDeletedElsewhere}
-              className="rounded font-medium underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-            >
-              Dismiss
-            </button>
-          </div>
-        ) : null}
-
-        <section className="mt-6 sm:mt-8">
-          {loading ? (
-            <div className="space-y-4 sm:space-y-5">
-              <p role="status" className="sr-only">
-                Loading tasks...
-              </p>
-              <ul className="flex w-full flex-col gap-3 sm:gap-4">
-                <SkeletonCard />
-                <SkeletonCard />
-                <SkeletonCard />
-              </ul>
+      <div className="lg:pl-[240px]">
+        <header className="sticky top-0 z-10 border-b border-line bg-surface/95 shadow-sm backdrop-blur">
+          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-3 border-b border-line/70 py-2.5 lg:hidden">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-accent to-accent-hover text-white shadow-sm"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4"
+                  >
+                    <path d="M5 13l4 4L19 7" />
+                  </svg>
+                </span>
+                <span className="truncate text-lg font-semibold text-ink">Task Manager</span>
+              </div>
+              <MobileMenu
+                userEmail={user?.email ?? ''}
+                realtimeStatus={realtimeStatus}
+                onLogout={handleLogout}
+                signingOut={signingOut}
+              />
             </div>
-          ) : error ? (
-            <div className="rounded-xl border border-danger/30 bg-danger-soft p-4">
-              <p className="text-sm text-danger">Could not load tasks: {error}</p>
+
+            <div className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:py-4">
+              <div className="min-w-0">
+                <h1 className="text-2xl font-semibold text-ink sm:text-[28px]">Dashboard</h1>
+                <p className="mt-1 text-sm text-muted">Plan, track, and finish your work.</p>
+              </div>
               <button
+                ref={createButtonRef}
                 type="button"
-                onClick={() => void refetch()}
-                className="mt-3 min-h-11 rounded-lg border border-danger/40 bg-white px-3 text-sm font-medium text-danger hover:bg-danger-soft motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10"
+                onClick={openCreateForm}
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-sidebar px-4 text-sm font-semibold text-white shadow-sm hover:bg-sidebar-soft motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10 sm:w-auto"
               >
-                Try again
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  className="h-4 w-4"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                New task
               </button>
             </div>
-          ) : (
-            <div className="space-y-4 sm:space-y-5">
-              <StatsStrip
-                total={stats.total}
-                inProgress={stats.inProgress}
-                completed={stats.completed}
-              />
+          </div>
+        </header>
 
-              <TaskToolbar
-                query={query}
-                onChange={handleQueryChange}
-                onClear={clearFilters}
-                resultCount={visibleTasks.length}
-                totalCount={tasks.length}
-              />
+        <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          {authError ? <p className="text-sm text-danger">{authError}</p> : null}
 
-              {tasks.length === 0 ? (
-                <div className="flex flex-col items-center rounded-xl border border-dashed border-line bg-surface p-8 text-center sm:p-10">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="h-6 w-6"
-                    >
-                      <path d="M9 5h9a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9" />
-                      <path d="M9 13l2.5 2.5L17 10" />
-                    </svg>
-                  </span>
-                  <p className="mt-4 max-w-sm text-balance text-base font-medium leading-snug text-ink sm:text-lg">
-                    No tasks yet. Create your first task to get started.
-                  </p>
-                  <p className="mt-2 max-w-sm text-sm text-muted">
-                    Tasks you create here are private to your account.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={openCreateForm}
-                    className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-white shadow-sm hover:bg-accent-hover motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      className="h-4 w-4"
-                    >
-                      <path d="M12 5v14M5 12h14" />
-                    </svg>
-                    New task
-                  </button>
-                </div>
-              ) : visibleTasks.length === 0 ? (
-                <div className="flex flex-col items-center rounded-xl border border-dashed border-line bg-surface p-8 text-center sm:p-10">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="h-6 w-6"
-                    >
-                      <circle cx="11" cy="11" r="7" />
-                      <path d="m20 20-3.5-3.5" />
-                    </svg>
-                  </span>
-                  <p className="mt-4 text-sm text-muted sm:text-base">
-                    No tasks match your filters.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={clearFilters}
-                    className="mt-4 min-h-11 rounded-lg border border-line bg-white px-3 text-sm font-medium text-ink hover:bg-app motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10"
-                  >
-                    Clear filters
-                  </button>
-                </div>
-              ) : (
-                <TaskList
-                  tasks={visibleTasks}
-                  onChangeStatus={changeStatus}
-                  onEdit={openEditForm}
-                  onDelete={openDeleteDialog}
-                />
-              )}
+          {showDeletedElsewhere ? (
+            <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-sm text-warning">
+              <span>This task was deleted elsewhere.</span>
+              <button
+                type="button"
+                onClick={dismissDeletedElsewhere}
+                className="rounded font-medium underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              >
+                Dismiss
+              </button>
             </div>
-          )}
-        </section>
-      </main>
+          ) : null}
+
+          <section>
+            {loading ? (
+              <div className="space-y-4 sm:space-y-5">
+                <p role="status" className="sr-only">
+                  Loading tasks...
+                </p>
+                <ul className="flex w-full flex-col gap-3 sm:gap-4">
+                  <SkeletonCard />
+                  <SkeletonCard />
+                  <SkeletonCard />
+                </ul>
+              </div>
+            ) : error ? (
+              <div className="rounded-xl border border-danger/30 bg-danger-soft p-4">
+                <p className="text-sm text-danger">Could not load tasks: {error}</p>
+                <button
+                  type="button"
+                  onClick={() => void refetch()}
+                  className="mt-3 min-h-11 rounded-lg border border-danger/40 bg-white px-3 text-sm font-medium text-danger hover:bg-danger-soft motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10"
+                >
+                  Try again
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-4 sm:space-y-5">
+                <StatsStrip
+                  total={stats.total}
+                  inProgress={stats.inProgress}
+                  completed={stats.completed}
+                />
+
+                <TaskToolbar
+                  query={query}
+                  onChange={handleQueryChange}
+                  onClear={clearFilters}
+                  resultCount={visibleTasks.length}
+                  totalCount={tasks.length}
+                />
+
+                {tasks.length === 0 ? (
+                  <div className="flex flex-col items-center rounded-2xl border border-dashed border-line bg-app p-8 text-center sm:p-10">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-accent shadow-sm"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-6 w-6"
+                      >
+                        <path d="M9 5h9a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9" />
+                        <path d="M9 13l2.5 2.5L17 10" />
+                      </svg>
+                    </span>
+                    <p className="mt-4 max-w-sm text-balance text-base font-medium leading-snug text-ink sm:text-lg">
+                      No tasks yet. Create your first task to get started.
+                    </p>
+                    <p className="mt-2 max-w-sm text-sm text-muted">
+                      Tasks you create here are private to your account.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={openCreateForm}
+                      className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-sidebar px-4 text-sm font-semibold text-white shadow-sm hover:bg-sidebar-soft motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        className="h-4 w-4"
+                      >
+                        <path d="M12 5v14M5 12h14" />
+                      </svg>
+                      New task
+                    </button>
+                  </div>
+                ) : visibleTasks.length === 0 ? (
+                  <div className="flex flex-col items-center rounded-2xl border border-dashed border-line bg-app p-8 text-center sm:p-10">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-accent shadow-sm"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-6 w-6"
+                      >
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-3.5-3.5" />
+                      </svg>
+                    </span>
+                    <p className="mt-4 text-sm text-muted sm:text-base">
+                      No tasks match your filters.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="mt-4 min-h-11 rounded-lg border border-line bg-white px-3 text-sm font-medium text-ink hover:bg-app motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:min-h-10"
+                    >
+                      Clear filters
+                    </button>
+                  </div>
+                ) : isDesktop ? (
+                  <TaskBoard
+                    tasks={visibleTasks}
+                    onChangeStatus={changeStatus}
+                    onEdit={openEditForm}
+                    onDelete={openDeleteDialog}
+                  />
+                ) : (
+                  <TaskList
+                    tasks={visibleTasks}
+                    onChangeStatus={changeStatus}
+                    onEdit={openEditForm}
+                    onDelete={openDeleteDialog}
+                  />
+                )}
+              </div>
+            )}
+          </section>
+        </main>
+      </div>
 
       {formState && !editingTaskMissing ? (
         <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 px-4 py-4 backdrop-blur-sm motion-safe:animate-overlay-in sm:py-12">
