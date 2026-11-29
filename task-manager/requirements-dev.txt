@@ -1,0 +1,6 @@
+# Development-only dependencies. Install with:
+#     pip install -r requirements-dev.txt
+#
+# Production installs use requirements.txt only; pytest never ships to a host.
+-r requirements.txt
+pytest>=8.0

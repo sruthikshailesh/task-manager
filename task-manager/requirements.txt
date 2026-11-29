@@ -1,0 +1,8 @@
+# Python dependencies for the Task Manager app.
+flask>=3.0
+# Password hashing/checking lives in werkzeug.security (also pulled in by Flask).
+werkzeug>=3.0
+mysql-connector-python>=8.3
+python-dotenv>=1.0
+# Production WSGI server (Linux hosts; not needed for local development).
+gunicorn>=21.2

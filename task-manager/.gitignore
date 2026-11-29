@@ -1,0 +1,11 @@
+# Local environment file containing real credentials.
+.env
+
+# Python bytecode caches.
+__pycache__/
+
+# pytest cache.
+.pytest_cache/
+
+# Virtual environment.
+venv/

@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+
+/* Phase 6A palette: defined once here so components use semantic colour names
+   (bg-accent, text-muted, border-line, …) instead of raw hex values. */
+@theme {
+  --color-app: #f4f3f7;
+  --color-surface: #ffffff;
+
+  --color-ink: #202329;
+  --color-muted: #6b6e77;
+
+  --color-accent: #6e5a8e;
+  --color-accent-hover: #5c4a78;
+  --color-accent-soft: #efebf7;
+
+  --color-gold: #b49a67;
+  --color-gold-soft: #f7f1e3;
+
+  --color-line: #e4e1ec;
+
+  --color-success: #3f8f6b;
+  --color-success-soft: #e7f2ec;
+
+  --color-warning: #b7791f;
+  --color-warning-soft: #fbf1de;
+
+  --color-danger: #b42318;
+  --color-danger-soft: #fbeae9;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+/* Base page colours live here once, not in every component. */
+body {
+  background-color: var(--color-app);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tailwind's preflight already sets `box-sizing: border-box` on every element
+   and pseudo-element; nothing in this project overrides it. */

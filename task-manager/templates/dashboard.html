@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard · Task Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">Task Manager</span>
+    <div class="topbar-user">
+      <span class="user-name" title="{{ user.email }}">{{ user.name }}</span>
+      <button type="button" class="btn btn-small btn-ghost" data-logout>Log out</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <h1>Your tasks</h1>
+
+    <section class="panel">
+      <h2 class="panel-title">Add a task</h2>
+
+      <form class="task-form" data-task-form novalidate>
+        <div class="field">
+          <label for="task-title">Title</label>
+          <input
+            type="text"
+            id="task-title"
+            name="title"
+            maxlength="200"
+            placeholder="What needs doing?"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="task-description">Description <span class="field-hint">(optional)</span></label>
+          <textarea
+            id="task-description"
+            name="description"
+            rows="2"
+            placeholder="Extra details"
+          ></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="task-status">Status</label>
+            <select id="task-status" name="status">
+              <option value="pending" selected>Pending</option>
+              <option value="in_progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-add">Add task</button>
+        </div>
+
+        <p class="form-error" data-form-error hidden></p>
+      </form>
+    </section>
+
+    <div class="tasks-header">
+      <h2 class="panel-title">All tasks</h2>
+      <div class="filters" data-filters role="group" aria-label="Filter tasks by status">
+        <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="filter-btn" data-filter="pending" aria-pressed="false">Pending</button>
+        <button type="button" class="filter-btn" data-filter="in_progress" aria-pressed="false">In Progress</button>
+        <button type="button" class="filter-btn" data-filter="done" aria-pressed="false">Done</button>
+      </div>
+    </div>
+
+    <p class="form-error" data-error hidden></p>
+
+    <div class="task-list" data-task-list></div>
+
+    <p class="empty-state" data-empty hidden>No tasks yet. Add one above.</p>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/tasks.js') }}"></script>
+</body>
+</html>
