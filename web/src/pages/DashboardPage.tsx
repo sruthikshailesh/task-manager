@@ -10,7 +10,20 @@ import TaskBoard from '../components/TaskBoard'
 import TaskForm from '../components/TaskForm'
 import TaskList from '../components/TaskList'
 import TaskToolbar from '../components/TaskToolbar'
+import CreatedPerWeekWidget from '../components/widgets/CreatedPerWeekWidget'
+import DueSoonWidget from '../components/widgets/DueSoonWidget'
+import FocusTimerWidget from '../components/widgets/FocusTimerWidget'
+import PriorityBreakdownWidget from '../components/widgets/PriorityBreakdownWidget'
+import ProgressRingWidget from '../components/widgets/ProgressRingWidget'
 import { DEFAULT_QUERY, applyTaskQuery, type TaskQuery } from '../lib/taskFilters'
+import {
+  completionPercent,
+  countByPriority,
+  countByStatus,
+  createdPerDay,
+  dueSoon,
+  overdueCount,
+} from '../lib/widgets'
 import type { Task, TaskInput } from '../types/task'
 
 type FormState = { mode: 'create' } | { mode: 'edit'; task: Task }
@@ -62,6 +75,22 @@ export default function DashboardPage() {
     }),
     [tasks],
   )
+
+  // One "today" for the whole visit, so the summary maths stays pure during
+  // render and every widget agrees on the same day.
+  const [today] = useState(() => new Date())
+
+  // Widget summaries always cover every task, never the filtered list.
+  const widgets = useMemo(() => {
+    return {
+      status: countByStatus(tasks),
+      percent: completionPercent(tasks),
+      priority: countByPriority(tasks),
+      due: dueSoon(tasks, today, 5),
+      overdue: overdueCount(tasks, today),
+      week: createdPerDay(tasks, today, 7),
+    }
+  }, [tasks, today])
 
   // Another window may delete the task this form or dialog is showing. Derive it
   // from the current list during render, so no timer or effect is involved.
@@ -246,9 +275,43 @@ export default function DashboardPage() {
             </div>
           ) : null}
 
-          <section>
+          <section className="space-y-4 sm:space-y-5">
+            {loading || error ? null : (
+              <StatsStrip
+                total={stats.total}
+                inProgress={stats.inProgress}
+                completed={stats.completed}
+              />
+            )}
+
+            <div>
+              <p className="mb-2 text-xs text-muted">Summary of all your tasks</p>
+              <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-12">
+                <div className="lg:col-span-4">
+                  <FocusTimerWidget />
+                </div>
+                <div className="lg:col-span-4">
+                  <ProgressRingWidget
+                    percent={widgets.percent}
+                    done={widgets.status.done}
+                    total={tasks.length}
+                    delay={60}
+                  />
+                </div>
+                <div className="lg:col-span-4">
+                  <DueSoonWidget items={widgets.due} overdue={widgets.overdue} delay={120} />
+                </div>
+                <div className="lg:col-span-6">
+                  <PriorityBreakdownWidget counts={widgets.priority} delay={180} />
+                </div>
+                <div className="lg:col-span-6">
+                  <CreatedPerWeekWidget days={widgets.week} delay={240} />
+                </div>
+              </div>
+            </div>
+
             {loading ? (
-              <div className="space-y-4 sm:space-y-5">
+              <div className="space-y-4">
                 <p role="status" className="sr-only">
                   Loading tasks...
                 </p>
@@ -270,13 +333,7 @@ export default function DashboardPage() {
                 </button>
               </div>
             ) : (
-              <div className="space-y-4 sm:space-y-5">
-                <StatsStrip
-                  total={stats.total}
-                  inProgress={stats.inProgress}
-                  completed={stats.completed}
-                />
-
+              <>
                 <TaskToolbar
                   query={query}
                   onChange={handleQueryChange}
@@ -374,7 +431,7 @@ export default function DashboardPage() {
                     onDelete={openDeleteDialog}
                   />
                 )}
-              </div>
+              </>
             )}
           </section>
         </main>
